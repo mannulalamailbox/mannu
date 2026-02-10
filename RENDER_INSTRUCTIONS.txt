@@ -1,0 +1,13 @@
+# ViViDly Backend Hosting (Render)
+# Created by ViViD Global Services
+
+1. Go to your Render Dashboard (https://dashboard.render.com).
+2. Go to Environment Variables.
+3. Find OPENAI_API_KEY and delete it (if exists).
+4. Add New Variable:
+   - Key: GEMINI_API_KEY
+   - Value: [YOUR_API_KEY_HERE - Get from Google AI Studio]
+5. Go to your GitHub Repo and upload the updated server.js file.
+6. Click "Manual Deploy" -> "Clear build cache & deploy" on Render.
+
+SECURITY NOTE: Never commit API keys to version control. Always use environment variables.

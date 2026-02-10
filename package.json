@@ -1,0 +1,28 @@
+{
+  "name": "vividly-chatbot",
+  "version": "2.0.0",
+  "description": "ViViDly AI Chatbot - Secure Gemini API Integration",
+  "scripts": {
+    "dev": "npm run dev:frontend",
+    "dev:frontend": "npx http-server public -p 5500 -c-1 -o",
+    "dev:backend": "cd backend && node server.js",
+    "deploy": "firebase deploy --only hosting",
+    "deploy:hosting": "firebase deploy --only hosting",
+    "deploy:functions": "firebase deploy --only functions",
+    "deploy:all": "firebase deploy --only hosting,functions",
+    "deploy:site": "firebase deploy --only hosting:mysite",
+    "deploy:vividly": "firebase deploy --only hosting:vividly-ai-chat",
+    "serve": "firebase emulators:start",
+    "serve:hosting": "firebase emulators:start --only hosting",
+    "serve:functions": "firebase emulators:start --only functions"
+  },
+  "devDependencies": {
+    "firebase-tools": "^15.5.1"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^17.2.4",
+    "express": "^5.2.1",
+    "http-server": "^14.1.1"
+  }
+}

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ViViDly Connection Test</title>
+    <style>
+        body {
+            font-family: monospace;
+            background: #111;
+            color: #0f0;
+            padding: 20px;
+        }
+
+        .log {
+            white-space: pre-wrap;
+            margin-bottom: 20px;
+        }
+
+        .error {
+            color: #f55;
+        }
+
+        .success {
+            color: #5f5;
+            font-weight: bold;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>ViViDly Connection Diagnostic</h1>
+    <div id="status">Ready to test...</div>
+    <button onclick="runTest()">Run Test</button>
+    <div id="output" class="log"></div>
+
+    <script>
+        const BACKEND_URL = 'https://vividly-backend-pgk6.onrender.com/api';
+
+        function log(msg, type = 'info') {
+            const el = document.getElementById('output');
+            const color = type === 'error' ? 'red' : (type === 'success' ? '#0f0' : '#ccc');
+            el.innerHTML += `<div style="color:${color}">[${new Date().toLocaleTimeString()}] ${msg}</div>`;
+        }
+
+        async function runTest() {
+            document.getElementById('output').innerHTML = '';
+            log('Starting diagnostic...');
+
+            // Test 1: Health Check (GET)
+            try {
+                log(`Attempting GET ${BACKEND_URL}/health ...`);
+                const start = Date.now();
+                const res = await fetch(`${BACKEND_URL}/health`);
+                const duration = Date.now() - start;
+
+                log(`Response received in ${duration}ms. Status: ${res.status}`);
+
+                if (res.ok) {
+                    const data = await res.json();
+                    log(`Health Check PASSED: ${JSON.stringify(data)}`, 'success');
+                } else {
+                    log(`Health Check FAILED: ${res.status} ${res.statusText}`, 'error');
+                }
+            } catch (e) {
+                log(`Health Check CRITICAL ERROR: ${e.message}`, 'error');
+                log('Possible causes: CORS blocked, Server Down, Offline', 'error');
+                return; // Stop if health check fails
+            }
+
+            // Test 2: Models List (GET)
+            try {
+                log(`Attempting GET ${BACKEND_URL}/models ...`);
+                const res = await fetch(`${BACKEND_URL}/models`);
+                if (res.ok) {
+                    const data = await res.json();
+                    log(`Models List PASSED: Found ${data.models?.length || 0} models`, 'success');
+                } else {
+                    log(`Models List FAILED: ${res.status}`, 'error');
+                }
+            } catch (e) {
+                log(`Models List ERROR: ${e.message}`, 'error');
+            }
+
+            // Test 3: Generate Content (POST)
+            try {
+                log(`Attempting POST ${BACKEND_URL}/generate ...`);
+                const payload = {
+                    model: 'gemini-1.5-flash',
+                    contents: [{ parts: [{ text: 'Hello, explain CORS briefly.' }] }]
+                };
+
+                const res = await fetch(`${BACKEND_URL}/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                log(`Generate Response Status: ${res.status}`);
+
+                if (res.ok) {
+                    const data = await res.json();
+                    const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.substring(0, 50) + '...';
+                    log(`Generate Content PASSED: "${text}"`, 'success');
+                } else {
+                    const err = await res.text();
+                    log(`Generate Content FAILED: ${err}`, 'error');
+                }
+            } catch (e) {
+                log(`Generate Content ERROR: ${e.message}`, 'error');
+            }
+
+            log('Diagnostic Complete.', 'success');
+        }
+
+        // Auto-run on load
+        window.onload = runTest;
+    </script>
+</body>
+
+</html>

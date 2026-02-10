@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "vividly-chatbot-b5781"
+  },
+  "targets": {
+    "vividly-chatbot-b5781": {
+      "hosting": {
+        "main": [
+          "vividly-chatbot-b5781"
+        ]
+      }
+    }
+  }
+}
